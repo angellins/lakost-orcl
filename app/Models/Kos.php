@@ -2,95 +2,83 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Kos extends Model
 {
-    use HasFactory;
-
-    /**
-     * Nama tabel
-     */
-    protected $table = 'kos';
-
-    /**
-     * Primary key
-     */
+    protected $table      = 'kos';
     protected $primaryKey = 'id';
 
-    /**
-     * Mass assignable attributes
-     */
     protected $fillable = [
         'user_id',
+        'kategori_id',
         'nama_kos',
         'alamat',
-        'harga_per_bulan',
         'deskripsi',
-        'status',
     ];
 
-    /**
-     * Cast attributes
-     */
-    protected $casts = [
-        'harga_per_bulan' => 'decimal:2',
-        'created_at'      => 'datetime',
-        'updated_at'      => 'datetime',
-    ];
+    // ── Scopes ────────────────────────────────────────────────
 
-    // ============================================================
-    // SCOPE
-    // ============================================================
-
-    /**
-     * Hanya tampilkan kos yang tersedia
-     */
-    public function scopeTersedia($query)
-    {
-        return $query->where('status', 'tersedia');
-    }
-
-    /**
-     * Scope kos milik owner tertentu
-     */
-    public function scopeMilikOwner($query, $userId)
+    public function scopeMilikOwner($query, int $userId)
     {
         return $query->where('user_id', $userId);
     }
 
-    // ============================================================
-    // ACCESSORS
-    // ============================================================
-
-    /**
-     * Format harga dengan Rupiah
-     */
-    public function getHargaFormatAttribute(): string
+    public function scopeTersedia($query)
     {
-        return 'Rp ' . number_format($this->harga_per_bulan, 0, ',', '.');
+        return $query->whereHas('kamar', function ($q) {
+            $q->where('status', 'tersedia');
+        });
     }
 
+    // ── Accessors ─────────────────────────────────────────────
+
     /**
-     * Label status dengan warna
+     * Rentang harga dari kamar tersedia.
+     * Jika min == max → tampilkan satu harga saja.
+     * Jika tidak ada kamar → "Belum ada kamar"
      */
-    public function getStatusBadgeAttribute(): string
+    public function getRentangHargaAttribute(): string
     {
-        return $this->status === 'tersedia'
-            ? '<span class="badge-tersedia">Tersedia</span>'
-            : '<span class="badge-penuh">Penuh</span>';
+        $min = $this->kamar()->where('status', 'tersedia')->min('harga_per_bulan');
+        $max = $this->kamar()->where('status', 'tersedia')->max('harga_per_bulan');
+
+        if (! $min) {
+            return 'Belum ada kamar tersedia';
+        }
+
+        if ($min == $max) {
+            return 'Rp ' . number_format($min, 0, ',', '.');
+        }
+
+        return 'Rp ' . number_format($min, 0, ',', '.') . ' - Rp ' . number_format($max, 0, ',', '.');
     }
 
-    // ============================================================
-    // RELATIONSHIPS
-    // ============================================================
+    public function getFotoUtamaAttribute(): ?string
+    {
+        $foto = $this->fotos()->orderBy('urutan')->first();
+        return $foto ? asset('storage/' . $foto->path) : null;
+    }
 
-    /**
-     * Kos dimiliki oleh seorang User (Owner)
-     */
+    // ── Relationships ─────────────────────────────────────────
+
     public function owner()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function kategori()
+    {
+        return $this->belongsTo(Kategori::class, 'kategori_id');
+    }
+
+    public function kamar()
+    {
+        return $this->hasMany(Kamar::class, 'kos_id');
+    }
+
+    public function fotos()
+    {
+        return $this->hasMany(KosFoto::class, 'kos_id')->orderBy('urutan');
     }
 }

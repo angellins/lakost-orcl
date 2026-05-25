@@ -1,8 +1,12 @@
 <?php
 
-// ============================================================
-// bootstrap/app.php (Laravel 11+)
-// ============================================================
+/**
+ * ============================================================
+ * NAMA FILE : app.php
+ * LOKASI    : bootstrap/app.php
+ * AKSI      : TIMPA SELURUH ISI FILE INI
+ * ============================================================
+ */
 
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,7 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Daftarkan alias middleware CheckRole
+        /**
+         * Daftarkan alias middleware 'role' di sini.
+         * Dipakai di routes/web.php seperti:
+         *   middleware(['auth', 'role:owner'])
+         */
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
@@ -23,13 +31,3 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();
-
-// ============================================================
-// CATATAN UNTUK LARAVEL 10 KE BAWAH:
-// Daftarkan middleware di app/Http/Kernel.php:
-//
-// protected $middlewareAliases = [
-//     ...
-//     'role' => \App\Http\Middleware\CheckRole::class,
-// ];
-// ============================================================

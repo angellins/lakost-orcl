@@ -239,7 +239,10 @@
     <div class="left-panel">
         @php
             $icons = ['admin' => 'bi-shield-lock-fill', 'owner' => 'bi-house-fill', 'penyewa' => 'bi-person-fill'];
-            $icon  = $icons[$role] ?? 'bi-person';
+            $icon  = 'bi-person';
+            if (isset($role) && is_string($role) && array_key_exists($role, $icons)) {
+                $icon = $icons[$role];
+            }
         @endphp
         <div class="lp-logo"><i class="bi bi-building"></i> Lakost<span>.</span></div>
         <p class="lp-tagline">Sistem Manajemen Penyewaan Kamar Kos</p>

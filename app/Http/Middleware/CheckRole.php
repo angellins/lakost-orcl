@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * ============================================================
+ * NAMA FILE : CheckRole.php
+ * LOKASI    : app/Http/Middleware/CheckRole.php
+ * AKSI      : TIMPA SELURUH ISI FILE INI
+ * ============================================================
+ */
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -10,24 +18,26 @@ use Symfony\Component\HttpFoundation\Response;
 class CheckRole
 {
     /**
-     * Handle an incoming request.
+     * Cek apakah user yang login punya role yang diizinkan.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     * @param  string  ...$roles  Satu atau lebih role yang diizinkan
+     * Cara pakai di routes/web.php:
+     *   middleware(['auth', 'role:owner'])
+     *   middleware(['auth', 'role:admin,owner'])   ← boleh lebih dari satu
+     *
+     * @param  string  ...$roles  Daftar role yang diizinkan masuk
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        // Pastikan user sudah login
-        if (!Auth::check()) {
+        // Belum login → ke halaman pilih role
+        if (! Auth::check()) {
             return redirect()->route('login.role')
                 ->with('error', 'Silakan login terlebih dahulu.');
         }
 
         $user = Auth::user();
 
-        // Cek apakah role user ada di daftar role yang diizinkan
-        if (!in_array($user->role, $roles)) {
-            // Redirect ke dashboard sesuai role user yang login
+        // Role tidak sesuai → redirect ke dashboard role yang sesuai
+        if (! in_array($user->role, $roles)) {
             return redirect()->route($user->getDashboardRoute())
                 ->with('error', 'Anda tidak memiliki akses ke halaman tersebut.');
         }

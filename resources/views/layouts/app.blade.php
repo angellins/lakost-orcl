@@ -248,12 +248,23 @@
                         </a>
                     </li>
                 @elseif(Auth::user()->isAdmin())
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('admin.dashboard') }}">
-                            <i class="bi bi-shield-check"></i> Admin Panel
-                        </a>
-                    </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('admin.dashboard') }}">
+                        <i class="bi bi-shield-check"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('admin.kategori.index') }}">
+                        <i class="bi bi-tags"></i> Kategori
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('admin.fasilitas.index') }}">
+                        <i class="bi bi-star"></i> Fasilitas
+                    </a>
+                </li>
                 @endif
+
             </ul>
             <div class="d-flex align-items-center gap-3">
                 <span class="role-badge">{{ strtoupper(Auth::user()->role) }}</span>
