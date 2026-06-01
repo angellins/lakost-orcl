@@ -12,65 +12,94 @@ use Illuminate\Support\Facades\DB;
 class PenyewaController extends Controller
 {
     // ── Dashboard / Katalog ───────────────────────────────────
-    public function dashboard(Request $request)
-    {
-        $penyewa = Auth::user();
-        $query   = Kos::tersedia()->with(['kategori', 'fotos']);
 
-        if ($request->filled('search')) {
-            $s = $request->search;
-            $query->where(function ($q) use ($s) {
-                $q->where('nama_kos', 'LIKE', '%' . $s . '%')
-                  ->orWhere('alamat',  'LIKE', '%' . $s . '%');
-            });
-        }
+public function dashboard(Request $request)
+{
+    $penyewa = Auth::user();
+    $query   = Kos::tersedia()->with(['kategori', 'fotos']);
 
-        if ($request->filled('harga_max')) {
-            $query->whereHas('kamar', function ($q) use ($request) {
-                $q->where('harga_per_bulan', '<=', $request->harga_max)
-                  ->where('status', 'tersedia');
-            });
-        }
-
-        if ($request->filled('kategori_id')) {
-            $query->where('kategori_id', $request->kategori_id);
-        }
-
-        // Ambil kos lalu hitung rentang harga dari DB langsung
-        // agar tidak N+1 query
-        $kosList = $query->orderByDesc('created_at')->get();
-
-        // Inject rentang harga ke setiap kos
-        $kosIds = $kosList->pluck('id')->toArray();
-
-        $rentangHarga = [];
-        if (!empty($kosIds)) {
-            $rows = DB::table('kamar')
-                      ->whereIn('kos_id', $kosIds)
-                      ->where('status', 'tersedia')
-                      ->select(
-                          'kos_id',
-                          DB::raw('MIN(harga_per_bulan) as harga_min'),
-                          DB::raw('MAX(harga_per_bulan) as harga_max')
-                      )
-                      ->groupBy('kos_id')
-                      ->get();
-
-            foreach ($rows as $row) {
-                if ($row->harga_min == $row->harga_max) {
-                    $rentangHarga[$row->kos_id] = 'Rp ' . number_format($row->harga_min, 0, ',', '.');
-                } else {
-                    $rentangHarga[$row->kos_id] =
-                        'Rp ' . number_format($row->harga_min, 0, ',', '.') .
-                        ' - Rp ' . number_format($row->harga_max, 0, ',', '.');
-                }
-            }
-        }
-
-        $kategoriList = Kategori::orderBy('nama')->get();
-
-        return view('penyewa.dashboard', compact('kosList', 'penyewa', 'kategoriList', 'rentangHarga'));
+    if ($request->filled('search')) {
+        $s = $request->search;
+        $query->where(function ($q) use ($s) {
+            $q->where('nama_kos', 'LIKE', '%' . $s . '%')
+              ->orWhere('alamat',  'LIKE', '%' . $s . '%');
+        });
     }
+
+    if ($request->filled('harga_max')) {
+        $query->whereHas('kamar', function ($q) use ($request) {
+            $q->where('harga_per_bulan', '<=', $request->harga_max)
+              ->where('status', 'tersedia');
+        });
+    }
+
+    if ($request->filled('kategori_id')) {
+        $query->where('kategori_id', $request->kategori_id);
+    }
+
+    $kosList  = $query->orderByDesc('created_at')->get();
+    $kosIds   = $kosList->pluck('id')->toArray();
+
+    // Rentang harga per kos — satu query batch
+    $rentangHarga = [];
+    if (!empty($kosIds)) {
+        $rows = DB::table('kamar')
+                  ->whereIn('kos_id', $kosIds)
+                  ->where('status', 'tersedia')
+                  ->select(
+                      'kos_id',
+                      DB::raw('MIN(harga_per_bulan) as harga_min'),
+                      DB::raw('MAX(harga_per_bulan) as harga_max')
+                  )
+                  ->groupBy('kos_id')
+                  ->get();
+
+        foreach ($rows as $row) {
+            $rentangHarga[$row->kos_id] = $row->harga_min == $row->harga_max
+                ? 'Rp ' . number_format($row->harga_min, 0, ',', '.')
+                : 'Rp ' . number_format($row->harga_min, 0, ',', '.') .
+                  ' - Rp ' . number_format($row->harga_max, 0, ',', '.');
+        }
+    }
+
+    // Jumlah kamar tersedia per kos — satu query batch
+    $jumlahKamarTersedia = [];
+    if (!empty($kosIds)) {
+        $jmlRows = DB::table('kamar')
+                     ->whereIn('kos_id', $kosIds)
+                     ->where('status', 'tersedia')
+                     ->selectRaw('kos_id, COUNT(*) as total')
+                     ->groupBy('kos_id')
+                     ->get();
+
+        foreach ($jmlRows as $row) {
+            $jumlahKamarTersedia[$row->kos_id] = $row->total;
+        }
+    }
+
+    $kategoriList = \App\Models\Kategori::orderBy('nama')->get();
+
+    // Booking aktif penyewa ini (jika ada)
+    $bookingAktif = \App\Models\Booking::with(['kos', 'kamar'])
+                                       ->where('penyewa_id', $penyewa->id)
+                                       ->where('status', 'ACTIVE')
+                                       ->latest()
+                                       ->first();
+
+    // Riwayat booking terbaru
+    $riwayatBooking = \App\Models\Booking::with(['kos', 'kamar'])
+                                         ->where('penyewa_id', $penyewa->id)
+                                         ->whereNotIn('status', ['ACTIVE'])
+                                         ->orderByDesc('created_at')
+                                         ->limit(6)
+                                         ->get();
+
+    return view('penyewa.dashboard', compact(
+        'kosList', 'penyewa', 'kategoriList',
+        'rentangHarga', 'jumlahKamarTersedia',
+        'bookingAktif', 'riwayatBooking'
+    ));
+}
 
     // ── Detail Kos ────────────────────────────────────────────
     public function showKos(int $id)

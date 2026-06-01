@@ -15,6 +15,8 @@ class Kos extends Model
         'nama_kos',
         'alamat',
         'deskripsi',
+        'latitude',  
+        'longitude',
     ];
 
     // ── Scopes ────────────────────────────────────────────────

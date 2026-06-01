@@ -1,51 +1,73 @@
 @extends('layouts.app')
-@section('title','Edit Fasilitas')
+@section('title', 'Edit Fasilitas')
+@section('page-title', 'Edit Fasilitas')
 @section('content')
 
-<div style="background:linear-gradient(135deg,#1E3A8A,#1D4ED8);color:#fff;padding:2rem 0;margin-bottom:2rem;">
-    <div class="container d-flex align-items-center gap-3">
-        <a href="{{ route('admin.fasilitas.index') }}" class="text-white opacity-75 text-decoration-none"><i class="bi bi-arrow-left fs-5"></i></a>
-        <h2><i class="bi bi-pencil-square me-2"></i>Edit Fasilitas</h2>
-    </div>
+<div class="mb-6 flex items-center gap-3">
+    <a href="{{ route('admin.fasilitas.index') }}"
+       class="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200
+              text-slate-500 hover:text-primary-700 hover:border-primary-300 transition-all">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h1 class="text-2xl font-sora font-bold text-primary-900">Edit Fasilitas</h1>
 </div>
 
-<div class="container pb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-6">
-            <div class="card-lakost p-4">
-                @if($errors->any())
-                    <div class="alert-lakost-error mb-4">{{ $errors->first() }}</div>
-                @endif
-                <form method="POST" action="{{ route('admin.fasilitas.update', $fasilitas->id) }}">
-                    @csrf @method('PUT')
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small">Nama Fasilitas <span class="text-danger">*</span></label>
-                        <input type="text" name="nama" class="form-control form-control-lakost" value="{{ old('nama', $fasilitas->nama) }}" required>
-                    </div>
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold small">Bootstrap Icon Class</label>
-                        <div class="input-group">
-                            <span class="input-group-text" style="border:2px solid #E2E8F0;border-right:0;border-radius:10px 0 0 10px;">
-                                <i class="{{ $fasilitas->icon }}" id="iconPreview"></i>
-                            </span>
-                            <input type="text" name="icon" id="iconInput" class="form-control form-control-lakost"
-                                   style="border-radius:0 10px 10px 0;" value="{{ old('icon', $fasilitas->icon) }}">
-                        </div>
-                    </div>
-                    <div class="d-flex gap-2 justify-content-end">
-                        <a href="{{ route('admin.fasilitas.index') }}" class="btn btn-outline-secondary rounded-3">Batal</a>
-                        <button type="submit" class="btn-primary-lakost btn px-4">Simpan Perubahan</button>
-                    </div>
-                </form>
-            </div>
+<div class="max-w-lg">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+        @if($errors->any())
+        <div class="mb-4 p-4 rounded-xl bg-red-50 border border-red-200">
+            <ul class="list-disc list-inside text-sm text-red-700 space-y-1">
+                @foreach($errors->all() as $e) <li>{{ $e }}</li> @endforeach
+            </ul>
         </div>
+        @endif
+
+        <form method="POST" action="{{ route('admin.fasilitas.update', $fasilitas->id) }}">
+            @csrf @method('PUT')
+            <div class="mb-4">
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Nama Fasilitas <span class="text-red-500">*</span>
+                </label>
+                <input type="text" name="nama"
+                       class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200
+                              focus:border-primary-400 focus:ring-4 focus:ring-primary-50
+                              outline-none transition-all text-sm"
+                       value="{{ old('nama', $fasilitas->nama) }}" required>
+            </div>
+            <div class="mb-5">
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Bootstrap Icon Class</label>
+                <div class="flex gap-2">
+                    <div class="w-12 h-12 rounded-xl border-2 border-slate-200 flex items-center
+                                justify-center bg-primary-50 flex-shrink-0">
+                        <i class="bi {{ $fasilitas->icon }} text-primary-600 text-xl" id="iconPreview"></i>
+                    </div>
+                    <input type="text" name="icon" id="iconInput"
+                           class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200
+                                  focus:border-primary-400 focus:ring-4 focus:ring-primary-50
+                                  outline-none transition-all text-sm"
+                           value="{{ old('icon', $fasilitas->icon) }}">
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <a href="{{ route('admin.fasilitas.index') }}"
+                   class="px-5 py-2.5 rounded-xl border-2 border-slate-200 text-slate-600
+                          font-semibold text-sm hover:border-slate-300 transition-all">
+                    Batal
+                </a>
+                <button type="submit"
+                        class="flex-1 py-2.5 rounded-xl bg-primary-700 hover:bg-primary-800
+                               text-white font-semibold text-sm transition-all">
+                    <i class="bi bi-floppy mr-1.5"></i>Simpan Perubahan
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
 @push('scripts')
 <script>
-    document.getElementById('iconInput').addEventListener('input', function() {
-        document.getElementById('iconPreview').className = 'bi ' + this.value.trim();
+    document.getElementById('iconInput').addEventListener('input', function () {
+        document.getElementById('iconPreview').className = 'bi ' + this.value.trim() + ' text-primary-600 text-xl';
     });
 </script>
 @endpush

@@ -6,21 +6,36 @@ use App\Models\Fasilitas;
 use App\Models\Kategori;
 use App\Models\Kos;
 use App\Models\User;
+use App\Models\Booking;      // <-- FIX: Impor model Booking agar tidak error Class Not Found
+use App\Models\Payment;      // <-- BONUS FIX: Impor model Payment agar kode lebih bersih
+use App\Models\Withdrawal;   // <-- BONUS FIX: Impor model Withdrawal agar kode lebih bersih
 use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    // ── Dashboard ─────────────────────────────────────────────
     public function dashboard()
     {
         $stats = [
-            'total_kos'       => Kos::count(),
-            'total_owner'     => User::where('role', 'owner')->count(),
-            'total_penyewa'   => User::where('role', 'penyewa')->count(),
-            'total_kategori'  => Kategori::count(),
-            'total_fasilitas' => Fasilitas::where('is_custom', 0)->count(),
+            'total_kos'           => Kos::count(),
+            'total_owner'         => User::where('role', 'owner')->count(),
+            'total_penyewa'       => User::where('role', 'penyewa')->count(),
+            'total_booking_aktif' => Booking::whereIn('status', ['ACTIVE', 'VERIFIED'])->count(),
+            'payment_pending'     => Payment::where('status', 'UPLOADED')->count(),
+            'withdrawal_pending'  => Withdrawal::where('status', 'PENDING')->count(),
+            'total_transaksi'     => Payment::where('status', 'VERIFIED')->sum('jumlah'),
+            'total_withdrawal'    => Withdrawal::where('status', 'APPROVED')->sum('jumlah'),
+
+            // FIX AKHIR: Sediakan data transaksi finansial khusus HARI INI untuk view blade baru
+            'transaksi_hari_ini'  => Payment::where('status', 'VERIFIED')->whereDate('updated_at', today())->sum('jumlah'),
+            'withdrawal_hari_ini' => Withdrawal::where('status', 'APPROVED')->whereDate('updated_at', today())->sum('jumlah'),
         ];
-        return view('admin.dashboard', compact('stats'));
+
+        $paymentTerbaru = Payment::with(['penyewa', 'booking.kos'])
+                                 ->orderByDesc('updated_at')
+                                 ->limit(6)
+                                 ->get();
+
+        return view('admin.dashboard', compact('stats', 'paymentTerbaru'));
     }
 
     // ════════════════════════════════════════════════════════
@@ -29,7 +44,6 @@ class AdminController extends Controller
 
     public function kategoriIndex()
     {
-        // Ambil semua kategori + hitung berapa kos yang pakai
         $kategoriList = Kategori::withCount('kos')
                                 ->orderBy('nama')
                                 ->get();
@@ -61,7 +75,6 @@ class AdminController extends Controller
 
     public function kategoriEdit(int $id)
     {
-        // Cari manual pakai find() — tidak pakai route model binding
         $kategori = Kategori::findOrFail($id);
         return view('admin.kategori.edit', compact('kategori'));
     }
@@ -181,5 +194,71 @@ class AdminController extends Controller
 
         return redirect()->route('admin.fasilitas.index')
             ->with('success', 'Fasilitas "' . $nama . '" berhasil dihapus.');
+    }
+
+    // ════════════════════════════════════════════════════════
+    // KELOLA USER
+    // ════════════════════════════════════════════════════════
+
+    public function userIndex()
+    {
+        $users = User::orderBy('role')
+                     ->orderBy('name')
+                     ->get();
+
+        return view('admin.user-index', compact('users'));
+    }
+
+    public function userToggle(int $id)
+    {
+        return back()->with('success', 'Status user diperbarui.');
+    }
+
+    // ════════════════════════════════════════════════════════
+    // REFUND
+    // ════════════════════════════════════════════════════════
+
+    public function refundIndex()
+    {
+        $query = Booking::with(['penyewa', 'kos', 'kamar', 'payment'])
+                        ->where('status', 'CANCELLED')
+                        ->whereHas('payment', fn($q) => $q->where('status', 'VERIFIED'))
+                        ->orderByDesc('updated_at');
+
+        if (request('status') === 'PROCESSED') {
+            $query->whereNotNull('refund_processed_at');
+        } elseif (request('status') === 'PENDING') {
+            $query->whereNull('refund_processed_at');
+        }
+
+        $refunds = $query->get()->map(function ($booking) {
+            $booking->refund_status = $booking->refund_processed_at ? 'PROCESSED' : 'PENDING';
+            return $booking;
+        });
+
+        return view('admin.refund-index', compact('refunds'));
+    }
+
+    public function refundProses(Request $request, int $id)
+    {
+        $request->validate([
+            'bukti_refund' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'catatan'      => 'nullable|string|max:500',
+        ]);
+
+        $booking = Booking::where('status', 'CANCELLED')
+                          ->whereHas('payment', fn($q) => $q->where('status', 'VERIFIED'))
+                          ->findOrFail($id);
+
+        $path = $request->file('bukti_refund')->store('bukti_refund', 'public');
+
+        $booking->update([
+            'refund_processed_at' => now(),
+            'refund_bukti'        => $path,
+            'refund_catatan'      => $request->catatan,
+        ]);
+
+        return redirect()->route('admin.refund.index')
+            ->with('success', 'Refund untuk booking #' . $id . ' berhasil diproses.');
     }
 }

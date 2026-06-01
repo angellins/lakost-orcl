@@ -1,164 +1,241 @@
 @extends('layouts.app')
-
-@section('title', 'Tambah Kos — Lakost')
-
+@section('title', 'Tambah Kos Baru')
+@section('page-title', 'Tambah Kos Baru')
 @section('content')
 
-<div class="page-header">
-    <div class="container">
-        <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('owner.dashboard') }}" class="text-white opacity-75 text-decoration-none">
-                <i class="bi bi-arrow-left fs-5"></i>
-            </a>
-            <div>
-                <h2><i class="bi bi-plus-circle me-2"></i>Tambah Kos Baru</h2>
-                <p>Isi detail properti kos Anda dengan lengkap</p>
-            </div>
-        </div>
+<div class="mb-6 flex items-center gap-3">
+    <a href="{{ route('owner.dashboard') }}"
+       class="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200
+              text-slate-500 hover:text-primary-700 hover:border-primary-300 transition-all">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h1 class="text-2xl font-sora font-bold text-primary-900">Tambah Kos Baru</h1>
+        <p class="text-slate-500 text-sm mt-0.5">Isi informasi dasar kos. Kamar ditambahkan setelah ini.</p>
     </div>
 </div>
 
-<div class="container pb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card-lakost p-4 p-lg-5 fade-up">
+<div class="max-w-3xl">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 lg:p-8">
 
-                {{-- Validation Errors --}}
-                @if($errors->any())
-                    <div class="alert-lakost-error mb-4">
-                        <strong><i class="bi bi-exclamation-triangle-fill me-1"></i> Terdapat kesalahan:</strong>
-                        <ul class="mb-0 mt-1 ps-3">
-                            @foreach($errors->all() as $error)
-                                <li class="small">{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                <form method="POST" action="{{ route('owner.kos.store') }}">
-                    @csrf
-
-                    {{-- Nama Kos --}}
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold" style="font-size:.875rem;color:#374151;">
-                            <i class="bi bi-house me-1 text-primary"></i> Nama Kos <span class="text-danger">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            name="nama_kos"
-                            class="form-control form-control-lakost @error('nama_kos') is-invalid @enderror"
-                            placeholder="Contoh: Kos Melati Indah"
-                            value="{{ old('nama_kos') }}"
-                            required
-                        >
-                        @error('nama_kos')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    {{-- Alamat --}}
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold" style="font-size:.875rem;color:#374151;">
-                            <i class="bi bi-geo-alt me-1 text-primary"></i> Alamat Lengkap <span class="text-danger">*</span>
-                        </label>
-                        <textarea
-                            name="alamat"
-                            rows="3"
-                            class="form-control form-control-lakost @error('alamat') is-invalid @enderror"
-                            placeholder="Jl. Contoh No. 12, Kelurahan, Kecamatan, Kota"
-                            required
-                        >{{ old('alamat') }}</textarea>
-                        @error('alamat')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    {{-- Harga & Status (2 kolom) --}}
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-7">
-                            <label class="form-label fw-semibold" style="font-size:.875rem;color:#374151;">
-                                <i class="bi bi-currency-dollar me-1 text-primary"></i> Harga per Bulan (Rp) <span class="text-danger">*</span>
-                            </label>
-                            <div class="input-group">
-                                <span class="input-group-text" style="border:2px solid #E2E8F0;border-right:0;border-radius:10px 0 0 10px;background:#EFF6FF;color:#1D4ED8;font-weight:600;">Rp</span>
-                                <input
-                                    type="number"
-                                    name="harga_per_bulan"
-                                    class="form-control form-control-lakost @error('harga_per_bulan') is-invalid @enderror"
-                                    style="border-radius: 0 10px 10px 0;"
-                                    placeholder="750000"
-                                    value="{{ old('harga_per_bulan') }}"
-                                    min="0"
-                                    required
-                                >
-                                @error('harga_per_bulan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-5">
-                            <label class="form-label fw-semibold" style="font-size:.875rem;color:#374151;">
-                                <i class="bi bi-toggle-on me-1 text-primary"></i> Status <span class="text-danger">*</span>
-                            </label>
-                            <select name="status" class="form-select form-control-lakost @error('status') is-invalid @enderror" required>
-                                <option value="">-- Pilih Status --</option>
-                                <option value="tersedia" {{ old('status') == 'tersedia' ? 'selected' : '' }}>✅ Tersedia</option>
-                                <option value="penuh"    {{ old('status') == 'penuh'    ? 'selected' : '' }}>🔴 Penuh</option>
-                            </select>
-                            @error('status')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-
-                    {{-- Deskripsi --}}
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold" style="font-size:.875rem;color:#374151;">
-                            <i class="bi bi-card-text me-1 text-primary"></i> Deskripsi <span class="text-muted fw-normal">(Opsional)</span>
-                        </label>
-                        <textarea
-                            name="deskripsi"
-                            rows="4"
-                            class="form-control form-control-lakost"
-                            placeholder="Deskripsikan fasilitas, keunggulan, dan detail kos Anda..."
-                        >{{ old('deskripsi') }}</textarea>
-                    </div>
-
-                    {{-- Action Buttons --}}
-                    <div class="d-flex gap-3 justify-content-end">
-                        <a href="{{ route('owner.dashboard') }}" class="btn btn-outline-secondary rounded-3 px-4">
-                            Batal
-                        </a>
-                        <button type="submit" class="btn-primary-lakost btn px-5">
-                            <i class="bi bi-floppy me-1"></i> Simpan Kos
-                        </button>
-                    </div>
-
-                </form>
-            </div>
+        @if($errors->any())
+        <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200">
+            <ul class="list-disc list-inside text-sm text-red-700 space-y-1">
+                @foreach($errors->all() as $e)
+                    <li>{{ $e }}</li>
+                @endforeach
+            </ul>
         </div>
+        @endif
+
+        <form method="POST" action="{{ route('owner.kos.store') }}" enctype="multipart/form-data">
+            @csrf
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+
+                {{-- Nama Kos --}}
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Nama Kos <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" name="nama_kos"
+                           class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200
+                                  focus:border-primary-400 focus:ring-4 focus:ring-primary-50
+                                  outline-none transition-all text-sm"
+                           placeholder="Contoh: Kos Melati Indah"
+                           value="{{ old('nama_kos') }}" required>
+                </div>
+
+                {{-- Alamat --}}
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Alamat Lengkap <span class="text-red-500">*</span>
+                    </label>
+                    <textarea name="alamat" rows="2"
+                              class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200
+                                     focus:border-primary-400 focus:ring-4 focus:ring-primary-50
+                                     outline-none transition-all text-sm resize-none"
+                              placeholder="Jl. Contoh No. 12, Kelurahan, Kecamatan, Kota"
+                              required>{{ old('alamat') }}</textarea>
+                </div>
+
+                {{-- Kategori --}}
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Kategori Kos
+                    </label>
+                    <select name="kategori_id"
+                            class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200
+                                   focus:border-primary-400 focus:ring-4 focus:ring-primary-50
+                                   outline-none transition-all text-sm bg-white">
+                        <option value="">-- Pilih Kategori --</option>
+                        @foreach($kategoriList as $k)
+                            <option value="{{ $k->id }}" {{ old('kategori_id') == $k->id ? 'selected' : '' }}>
+                                {{ $k->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Deskripsi --}}
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Deskripsi & Peraturan Kos
+                    </label>
+                    <textarea name="deskripsi" rows="4"
+                              class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200
+                                     focus:border-primary-400 focus:ring-4 focus:ring-primary-50
+                                     outline-none transition-all text-sm resize-none"
+                              placeholder="Deskripsikan kos, fasilitas umum, dan peraturan yang berlaku...">{{ old('deskripsi') }}</textarea>
+                </div>
+
+                {{-- Upload Foto --}}
+        <div class="md:col-span-2">
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Foto Kos
+                <span class="text-slate-400 font-normal">(Maks. 5 foto · JPG/PNG/WEBP · maks. 2MB/foto)</span>
+            </label>
+
+            {{-- Drop Zone --}}
+            <label for="fotoInput"
+                class="flex flex-col items-center justify-center w-full h-36 border-2
+                        border-dashed border-slate-300 rounded-xl cursor-pointer
+                        hover:border-primary-400 hover:bg-primary-50 transition-all"
+                id="dropZone">
+                <i class="bi bi-images text-3xl text-slate-400 mb-1" id="dropIcon"></i>
+                <p class="text-sm text-slate-500" id="dropText">
+                    Klik atau drag & drop foto kos di sini
+                </p>
+                <p class="text-xs text-slate-400 mt-0.5">Bisa pilih banyak foto sekaligus</p>
+                <input type="file"
+                    name="fotos[]"
+                    id="fotoInput"
+                    class="hidden"
+                    multiple
+                    accept="image/jpg,image/jpeg,image/png,image/webp">
+            </label>
+
+            {{-- Preview Grid --}}
+            <div id="fotoPreviewGrid"
+                class="hidden mt-3 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
+            </div>
+
+            {{-- Counter --}}
+            <p id="fotoCounter" class="hidden text-xs text-slate-500 mt-2">
+                <span id="fotoCount">0</span> foto dipilih
+            </p>
+        </div>
+            </div>
+
+            <div class="flex items-center gap-3 pt-4 border-t border-slate-100">
+                <a href="{{ route('owner.dashboard') }}"
+                   class="px-5 py-2.5 rounded-xl border-2 border-slate-200 text-slate-600
+                          hover:border-slate-300 font-semibold text-sm transition-all">
+                    Batal
+                </a>
+                <button type="submit"
+                        class="flex-1 md:flex-none px-8 py-2.5 rounded-xl bg-primary-700
+                               hover:bg-primary-800 text-white font-semibold text-sm
+                               transition-all shadow-sm shadow-primary-200">
+                    <i class="bi bi-floppy me-1.5"></i>
+                    Simpan & Tambah Kamar
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
-@push('styles')
-<style>
-    .page-header {
-        background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--accent) 100%);
-        color: #fff; padding: 2rem 0; margin-bottom: 2rem;
+@push('scripts')
+<script>
+(function () {
+    const input    = document.getElementById('fotoInput');
+    const grid     = document.getElementById('fotoPreviewGrid');
+    const counter  = document.getElementById('fotoCounter');
+    const countEl  = document.getElementById('fotoCount');
+    const dropIcon = document.getElementById('dropIcon');
+    const dropText = document.getElementById('dropText');
+
+    input.addEventListener('change', function () {
+        renderPreviews(Array.from(this.files));
+    });
+
+    function renderPreviews(files) {
+        grid.innerHTML = '';
+
+        if (files.length === 0) {
+            grid.classList.add('hidden');
+            counter.classList.add('hidden');
+            dropIcon.className = 'bi bi-images text-3xl text-slate-400 mb-1';
+            dropText.textContent = 'Klik atau drag & drop foto kos di sini';
+            return;
+        }
+
+        grid.classList.remove('hidden');
+        grid.classList.add('grid');
+        counter.classList.remove('hidden');
+        countEl.textContent = files.length;
+        dropText.textContent = files.length + ' foto dipilih — klik untuk ganti';
+        dropIcon.className = 'bi bi-check-circle text-2xl text-emerald-500 mb-1';
+
+        files.forEach((file, idx) => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const wrap = document.createElement('div');
+                wrap.className = 'relative group aspect-square';
+
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'w-full h-full object-cover rounded-xl border-2 border-slate-200';
+
+                // Badge urutan
+                const badge = document.createElement('span');
+                badge.className = 'absolute top-1 left-1 w-5 h-5 rounded-full bg-primary-700 ' +
+                                  'text-white text-[10px] font-bold flex items-center justify-center';
+                badge.textContent = idx + 1;
+
+                // Overlay nama file
+                const name = document.createElement('div');
+                name.className = 'absolute bottom-0 left-0 right-0 bg-black/50 text-white ' +
+                                 'text-[10px] p-1 rounded-b-xl truncate opacity-0 ' +
+                                 'group-hover:opacity-100 transition-opacity';
+                name.textContent = file.name;
+
+                wrap.appendChild(img);
+                wrap.appendChild(badge);
+                wrap.appendChild(name);
+                grid.appendChild(wrap);
+            };
+            reader.readAsDataURL(file);
+        });
     }
-    .form-control-lakost {
-        border: 2px solid #E2E8F0;
-        border-radius: 10px;
-        padding: .7rem 1rem;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        transition: border-color .2s, box-shadow .2s;
-    }
-    .form-control-lakost:focus {
-        border-color: #3B82F6;
-        box-shadow: 0 0 0 3px rgba(59,130,246,.15);
-    }
-    .form-select.form-control-lakost { padding: .7rem 1rem; }
-</style>
+
+    // Drag & drop
+    const dropZone = document.getElementById('dropZone');
+    ['dragenter','dragover'].forEach(ev => {
+        dropZone.addEventListener(ev, e => {
+            e.preventDefault();
+            dropZone.classList.add('border-primary-500', 'bg-primary-50');
+        });
+    });
+    ['dragleave','drop'].forEach(ev => {
+        dropZone.addEventListener(ev, e => {
+            e.preventDefault();
+            dropZone.classList.remove('border-primary-500', 'bg-primary-50');
+        });
+    });
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        const dt    = e.dataTransfer;
+        const files = Array.from(dt.files).filter(f => f.type.startsWith('image/'));
+
+        // Inject ke input (DataTransfer trick)
+        const dtr = new DataTransfer();
+        files.forEach(f => dtr.items.add(f));
+        input.files = dtr.files;
+
+        renderPreviews(files);
+    });
+})();
+</script>
 @endpush
-
 @endsection

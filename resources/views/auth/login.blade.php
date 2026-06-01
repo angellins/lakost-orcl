@@ -4,239 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login {{ ucfirst($role) }} — Lakost</title>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Bootstrap Icons (Untuk Icon tetap jalan) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <style>
-        :root {
-            --primary:       #1D4ED8;
-            --primary-light: #3B82F6;
-            --primary-dark:  #1E3A8A;
-            --accent:        #0EA5E9;
-            --surface:       #EFF6FF;
-        }
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            background: var(--surface);
-        }
 
-        /* Left Panel */
-        .left-panel {
-            width: 45%;
-            background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 60%, var(--accent) 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 3rem;
-            position: relative;
-            overflow: hidden;
+    <!-- Konfigurasi Kustom Tailwind untuk Animasi -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        fadeUp: 'fadeUp 0.4s ease both',
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
         }
-        @media (max-width: 768px) { .left-panel { display: none; } }
-
-        .left-panel::before {
-            content:'';
-            position:absolute; inset:0;
-            background-image: radial-gradient(circle, rgba(255,255,255,.07) 1px, transparent 1px);
-            background-size: 28px 28px;
-        }
-        .left-panel .lp-logo {
-            font-family: 'Sora', sans-serif;
-            font-size: 3rem;
-            font-weight: 800;
-            color: #fff;
-            letter-spacing: -1px;
-            position: relative;
-            z-index: 1;
-        }
-        .left-panel .lp-logo span { color: #7DD3FC; }
-        .left-panel .lp-tagline {
-            color: rgba(255,255,255,.7);
-            font-size: .95rem;
-            margin-top: .5rem;
-            position: relative;
-            z-index: 1;
-        }
-        .left-panel .role-pill {
-            margin-top: 2rem;
-            background: rgba(255,255,255,.15);
-            border: 1px solid rgba(255,255,255,.25);
-            border-radius: 50px;
-            padding: .6rem 1.5rem;
-            position: relative; z-index:1;
-        }
-        .left-panel .role-pill .rp-label { color: rgba(255,255,255,.6); font-size:.8rem; }
-        .left-panel .role-pill .rp-value {
-            color: #fff; font-size: 1.2rem; font-weight: 700;
-            font-family: 'Sora', sans-serif;
-        }
-
-        /* Role icons */
-        .lp-icon-wrap {
-            width: 100px; height: 100px;
-            border-radius: 24px;
-            background: rgba(255,255,255,.15);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 3rem; color: #fff;
-            margin-top: 2rem;
-            position: relative; z-index:1;
-        }
-
-        /* Right Panel */
-        .right-panel {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-        }
-
-        .login-box {
-            width: 100%;
-            max-width: 440px;
-            animation: fadeUp .4s ease both;
-        }
-
-        @keyframes fadeUp {
-            from { opacity:0; transform:translateY(20px); }
-            to   { opacity:1; transform:translateY(0); }
-        }
-
-        .login-box h2 {
-            font-family: 'Sora', sans-serif;
-            font-size: 1.9rem;
-            font-weight: 800;
-            color: var(--primary-dark);
-            margin-bottom: .4rem;
-        }
-        .login-box .subtitle {
-            color: #64748B;
-            font-size: .9rem;
-            margin-bottom: 2rem;
-        }
-        .login-box .subtitle .role-highlight {
-            color: var(--primary);
-            font-weight: 700;
-        }
-
-        /* Form */
-        .form-label-lakost {
-            font-weight: 600;
-            font-size: .875rem;
-            color: #374151;
-            margin-bottom: .4rem;
-        }
-        .input-group-lakost {
-            position: relative;
-            margin-bottom: 1.2rem;
-        }
-        .input-icon {
-            position: absolute;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94A3B8;
-            font-size: 1.1rem;
-            pointer-events: none;
-        }
-        .form-control-lakost {
-            width: 100%;
-            border: 2px solid #E2E8F0;
-            border-radius: 12px;
-            padding: .8rem 1rem .8rem 2.8rem;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: .95rem;
-            transition: border-color .2s, box-shadow .2s;
-            background: #fff;
-        }
-        .form-control-lakost:focus {
-            border-color: var(--primary-light);
-            box-shadow: 0 0 0 3px rgba(59,130,246,.15);
-            outline: none;
-        }
-        .form-control-lakost.is-invalid {
-            border-color: #EF4444;
-        }
-        .error-msg {
-            color: #EF4444;
-            font-size: .8rem;
-            margin-top: .3rem;
-        }
-
-        .btn-login {
-            width: 100%;
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
-            border: none;
-            color: #fff;
-            border-radius: 12px;
-            padding: .9rem;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all .2s;
-            box-shadow: 0 4px 15px rgba(29,78,216,.35);
-            margin-top: .5rem;
-        }
-        .btn-login:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(29,78,216,.45);
-        }
-
-        .divider {
-            text-align: center;
-            margin: 1.5rem 0;
-            color: #94A3B8;
-            font-size: .85rem;
-            position: relative;
-        }
-        .divider::before, .divider::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            width: 40%;
-            height: 1px;
-            background: #E2E8F0;
-        }
-        .divider::before { left:0; }
-        .divider::after  { right:0; }
-
-        .back-role-link {
-            display: block;
-            text-align: center;
-            color: var(--primary);
-            font-size: .875rem;
-            font-weight: 600;
-            text-decoration: none;
-            padding: .6rem;
-            border-radius: 10px;
-            transition: background .2s;
-        }
-        .back-role-link:hover {
-            background: var(--surface);
-            color: var(--primary-dark);
-        }
-
-        .role-indicator {
-            display: inline-flex;
-            align-items: center;
-            gap: .4rem;
-            padding: .35rem .9rem;
-            border-radius: 20px;
-            font-size: .8rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-        }
-        .role-admin   { background: #FEE2E2; color: #991B1B; }
-        .role-owner   { background: #FEF3C7; color: #92400E; }
-        .role-penyewa { background: #D1FAE5; color: #065F46; }
-    </style>
+    </script>
 </head>
-<body>
-    {{-- Left Decorative Panel --}}
-    <div class="left-panel">
+<body class="bg-[#eff6ff] font-['Plus_Jakarta_Sans'] min-h-screen flex flex-col md:flex-row overflow-y-auto">
+
+    {{-- Left Decorative Panel (Otomatis tersembunyi di HP, muncul di Desktop) --}}
+    <div class="hidden md:flex md:w-[45%] bg-gradient-to-br from-[#111844] via-[#4B5694] to-[#4B5694] flex-col items-center justify-center p-12 relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-[radial-gradient(circle,rgba(255,255,255,0.07)_1px,transparent_1px)] before:bg-[size:28px_28px]">
         @php
             $icons = ['admin' => 'bi-shield-lock-fill', 'owner' => 'bi-house-fill', 'penyewa' => 'bi-person-fill'];
             $icon  = 'bi-person';
@@ -244,37 +45,48 @@
                 $icon = $icons[$role];
             }
         @endphp
-        <div class="lp-logo"><i class="bi bi-building"></i> Lakost<span>.</span></div>
-        <p class="lp-tagline">Sistem Manajemen Penyewaan Kamar Kos</p>
-        <div class="lp-icon-wrap">
+        <div class="font-['Sora'] text-5xl font-extrabold text-white tracking-tight relative z-10">
+            <i class="bi bi-building"></i> Lakost<span class="text-[#7DD3FC]">.</span>
+        </div>
+        <p class="text-white/70 text-sm mt-2 relative z-10">Sistem Manajemen Penyewaan Kamar Kos</p>
+        <div class="w-[100px] h-[100px] rounded-[24px] bg-white/15 flex items-center justify-center text-5xl text-white mt-8 relative z-10">
             <i class="bi {{ $icon }}"></i>
         </div>
-        <div class="role-pill text-center mt-3">
-            <div class="rp-label">Login sebagai</div>
-            <div class="rp-value">{{ ucfirst($role) }}</div>
+        <div class="mt-8 bg-white/15 border border-white/25 rounded-full px-6 py-2.5 text-center relative z-10">
+            <div class="text-white/60 text-xs">Login sebagai</div>
+            <div class="text-white text-xl font-bold font-['Sora']">{{ ucfirst($role) }}</div>
         </div>
     </div>
 
-    {{-- Right Login Form --}}
-    <div class="right-panel">
-        <div class="login-box">
+    {{-- Right Login Form Panel (Fleksibel & Bisa Di-scroll Penuh) --}}
+    <div class="flex-1 min-h-screen flex items-center justify-center p-6 sm:p-8 bg-[#EFF6FF]">
+        <div class="w-full max-w-[440px] animate-fadeUp">
 
             {{-- Role Indicator Badge --}}
-            <div>
-                <span class="role-indicator role-{{ $role }}">
-                    <i class="bi {{ $icon }}"></i>
-                    {{ ucfirst($role) }}
-                </span>
+            <div class="mb-6">
+                @if($role === 'admin')
+                    <span class="inline-flex items-center gap-1.5 bg-red-100 text-red-800 px-3.5 py-1.5 rounded-full text-xs font-bold">
+                        <i class="bi {{ $icon }}"></i> {{ ucfirst($role) }}
+                    </span>
+                @elseif($role === 'owner')
+                    <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 px-3.5 py-1.5 rounded-full text-xs font-bold">
+                        <i class="bi {{ $icon }}"></i> {{ ucfirst($role) }}
+                    </span>
+                @else
+                    <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 px-3.5 py-1.5 rounded-full text-xs font-bold">
+                        <i class="bi {{ $icon }}"></i> {{ ucfirst($role) }}
+                    </span>
+                @endif
             </div>
 
-            <h2>Selamat Datang!</h2>
-            <p class="subtitle">Masuk ke akun <span class="role-highlight">{{ ucfirst($role) }}</span> Anda</p>
+            <h2 class="font-['Sora'] text-3xl font-extrabold text-[#1E3A8A] mb-1.5">Selamat Datang!</h2>
+            <p class="text-[#64748B] text-sm mb-8">Masuk ke akun <span class="text-[#1D4ED8] font-bold">{{ ucfirst($role) }}</span> Anda</p>
 
             {{-- Validation Errors --}}
             @if($errors->any())
-                <div style="background:#FEE2E2;border-left:4px solid #EF4444;color:#991B1B;border-radius:10px;padding:.8rem 1rem;margin-bottom:1rem;font-size:.9rem;">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                    {{ $errors->first() }}
+                <div class="bg-red-50 border-l-4 border-red-500 text-red-900 rounded-xl p-3.5 mb-6 text-sm flex items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill text-red-500"></i>
+                    <span>{{ $errors->first() }}</span>
                 </div>
             @endif
 
@@ -283,15 +95,15 @@
                 {{-- Hidden role --}}
                 <input type="hidden" name="role" value="{{ $role }}">
 
-                {{-- Email --}}
-                <div>
-                    <label class="form-label-lakost">Email</label>
-                    <div class="input-group-lakost">
-                        <i class="bi bi-envelope input-icon"></i>
+                {{-- Email Field --}}
+                <div class="mb-5">
+                    <label class="block font-semibold text-sm text-gray-700 mb-1.5">Email</label>
+                    <div class="relative">
+                        <i class="bi bi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-[#94A3B8] text-lg pointer-events-none"></i>
                         <input
                             type="email"
                             name="email"
-                            class="form-control-lakost @error('email') is-invalid @enderror"
+                            class="w-full bg-white border-2 {{ $errors->has('email') ? 'border-red-500' : 'border-[#E2E8F0]' }} rounded-xl py-3 pl-11 pr-4 text-sm font-medium transition-all focus:border-[#3B82F6] focus:shadow-[0_0_0_3px_rgba(59,130,246,0.15)] outline-none"
                             placeholder="contoh@email.com"
                             value="{{ old('email') }}"
                             required
@@ -299,57 +111,62 @@
                         >
                     </div>
                     @error('email')
-                        <p class="error-msg"><i class="bi bi-x-circle"></i> {{ $message }}</p>
+                        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1"><i class="bi bi-x-circle"></i> {{ $message }}</p>
                     @enderror
                 </div>
 
-                {{-- Password --}}
-                <div>
-                    <label class="form-label-lakost">Password</label>
-                    <div class="input-group-lakost">
-                        <i class="bi bi-lock input-icon"></i>
+                {{-- Password Field --}}
+                <div class="mb-5">
+                    <label class="block font-semibold text-sm text-gray-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i class="bi bi-lock absolute left-4 top-1/2 -translate-y-1/2 text-[#94A3B8] text-lg pointer-events-none"></i>
                         <input
                             type="password"
                             name="password"
                             id="password"
-                            class="form-control-lakost @error('password') is-invalid @enderror"
+                            class="w-full bg-white border-2 {{ $errors->has('password') ? 'border-red-500' : 'border-[#E2E8F0]' }} rounded-xl py-3 pl-11 pr-4 text-sm font-medium transition-all focus:border-[#3B82F6] focus:shadow-[0_0_0_3px_rgba(59,130,246,0.15)] outline-none"
                             placeholder="Masukkan password"
                             required
                         >
                     </div>
                     @error('password')
-                        <p class="error-msg"><i class="bi bi-x-circle"></i> {{ $message }}</p>
+                        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1"><i class="bi bi-x-circle"></i> {{ $message }}</p>
                     @enderror
                 </div>
 
                 {{-- Remember Me --}}
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <input type="checkbox" name="remember" id="remember" style="accent-color:var(--primary);">
-                    <label for="remember" style="font-size:.875rem;color:#64748B;cursor:pointer;">Ingat saya</label>
+                <div class="flex items-center gap-2 mb-6">
+                    <input type="checkbox" name="remember" id="remember" class="w-4 h-4 rounded border-gray-300 text-[#1D4ED8] focus:ring-[#1D4ED8]" style="accent-color:#1D4ED8;">
+                    <label for="remember" class="text-sm text-[#64748B] cursor-pointer select-none">Ingat saya</label>
                 </div>
 
-                <button type="submit" class="btn-login">
-                    <i class="bi bi-box-arrow-in-right me-1"></i>
+                {{-- Submit Button --}}
+                <button type="submit" class="w-full bg-gradient-to-r from-[#1E3A8A] to-[#1D4ED8] text-white rounded-xl py-3.5 text-sm font-bold shadow-[0_4px_15px_rgba(29,78,216,0.35)] hover:translate-y-[-2px] hover:shadow-[0_8px_25px_rgba(29,78,216,0.45)] transition-all flex items-center justify-center gap-2">
+                    <i class="bi bi-box-arrow-in-right"></i>
                     Masuk sebagai {{ ucfirst($role) }}
                 </button>
             </form>
 
-            <div class="divider">atau</div>
+            {{-- Divider --}}
+            <div class="text-center my-6 text-[#94A3B8] text-xs font-medium relative before:content-[''] before:absolute before:top-1/2 before:left-0 before:w-[40%] before:h-[1px] before:bg-[#E2E8F0] after:content-[''] after:absolute after:top-1/2 after:right-0 after:w-[40%] after:h-[1px] after:bg-[#E2E8F0]">
+                atau
+            </div>
 
-            <a href="{{ route('login.role') }}" class="back-role-link">
+            {{-- Back to Role Link --}}
+            <a href="{{ route('login.role') }}" class="block text-center text-[#1D4ED8] text-sm font-semibold py-2.5 rounded-xl hover:bg-[#EFF6FF] hover:text-[#1E3A8A] transition-all">
                 <i class="bi bi-arrow-left me-1"></i>
                 Pilih role lain
             </a>
 
+            {{-- Register Link --}}
             @if($role !== 'admin')
-            <p class="text-center mt-3" style="font-size:.85rem;color:#94A3B8;">
+            <p class="text-center mt-6 text-sm text-[#94A3B8]">
                 Belum punya akun?
-                <a href="{{ route('register.form', $role) }}" style="color:var(--primary);font-weight:600;">Daftar di sini</a>
+                <a href="{{ route('register.form', $role) }}" class="text-[#1D4ED8] font-semibold hover:underline">Daftar di sini</a>
             </p>
             @endif
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
